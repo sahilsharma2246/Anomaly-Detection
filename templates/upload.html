@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Upload CSV — AnomalyAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">AnomalyAI</span>
+      <span class="logo-badge">v1.0</span>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/detect" class="nav-link">Detect</a>
+      <a href="/upload" class="nav-link">Upload</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Ready</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="upload-section">
+    <div class="page-header" style="margin-bottom:40px">
+      <div>
+        <div class="page-label">Custom Dataset</div>
+        <h1 class="page-title">Upload CSV</h1>
+        <p class="page-sub">Upload your own manufacturing sensor data for anomaly detection.</p>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="error-box">
+      <strong>⚠ Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="upload-grid">
+
+      <!-- Upload form -->
+      <div class="upload-card">
+        <form action="/upload" method="POST" enctype="multipart/form-data" id="upload-form">
+          <!-- Drop zone -->
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <input type="file" name="file" id="file-input" accept=".csv" style="display:none" onchange="showFileName(this)"/>
+            <div class="dz-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <p class="dz-main" id="dz-text">Drop CSV file here or click to browse</p>
+            <p class="dz-sub">Required columns: temperature, pressure, vibration</p>
+          </div>
+
+          <!-- Contamination slider -->
+          <div class="form-group">
+            <label class="form-label">
+              Contamination Level
+              <span class="form-hint">Expected % of anomalies in your data</span>
+            </label>
+            <div class="slider-row">
+              <input type="range" name="contamination" id="cont-slider" min="1" max="30" value="8"
+                     oninput="document.getElementById('cont-val').textContent = this.value + '%'"/>
+              <span class="slider-val" id="cont-val">8%</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="submit-btn">
+            <span id="btn-text">↑ Upload &amp; Detect Anomalies</span>
+            <span id="btn-loading" style="display:none">Analysing…</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Format guide -->
+      <div class="format-card">
+        <h3 class="fc-title">CSV Format Guide</h3>
+        <p class="fc-sub">Your CSV must include these exact column names:</p>
+        <div class="col-list">
+          <div class="col-item required">
+            <span class="col-name mono">temperature</span>
+            <span class="col-badge">Required</span>
+            <span class="col-desc">e.g. 72.5 (°C)</span>
+          </div>
+          <div class="col-item required">
+            <span class="col-name mono">pressure</span>
+            <span class="col-badge">Required</span>
+            <span class="col-desc">e.g. 30.2 (bar)</span>
+          </div>
+          <div class="col-item required">
+            <span class="col-name mono">vibration</span>
+            <span class="col-badge">Required</span>
+            <span class="col-desc">e.g. 0.45 (mm/s)</span>
+          </div>
+          <div class="col-item">
+            <span class="col-name mono">machine_id</span>
+            <span class="col-badge optional">Optional</span>
+            <span class="col-desc">e.g. M01</span>
+          </div>
+        </div>
+        <div class="sample-block">
+          <div class="sb-label">Sample CSV</div>
+          <pre class="mono sb-code">temperature,pressure,vibration,machine_id
+72.1,30.2,0.45,M01
+130.5,55.3,2.85,M01
+71.8,29.8,0.43,M02</pre>
+        </div>
+        <a href="/detect" class="btn btn-ghost btn-block" style="margin-top:16px">
+          Or run on built-in sample data →
+        </a>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>AnomalyAI · AI-Based Anomaly Detection System · localhost:5000</span>
+    <span>Built with Python · Flask · scikit-learn · Chart.js</span>
+  </div>
+</footer>
+
+<script>
+  function showFileName(input) {
+    const name = input.files[0]?.name || 'No file chosen';
+    document.getElementById('dz-text').textContent = '✓ ' + name;
+    document.getElementById('drop-zone').style.borderColor = 'var(--green)';
+  }
+  document.getElementById('upload-form').addEventListener('submit', () => {
+    document.getElementById('btn-text').style.display    = 'none';
+    document.getElementById('btn-loading').style.display = 'inline';
+  });
+
+  // Drag & drop
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag');
+    const f = e.dataTransfer.files[0];
+    if (f) {
+      const dt = new DataTransfer(); dt.items.add(f);
+      document.getElementById('file-input').files = dt.files;
+      showFileName(document.getElementById('file-input'));
+    }
+  });
+</script>
+</body>
+</html>

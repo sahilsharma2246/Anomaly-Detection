@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AnomalyAI — Manufacturing Anomaly Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='chart.js') }}"></script>
+</head>
+<body>
+
+<!-- Grid background -->
+<div class="grid-bg"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">AnomalyAI</span>
+      <span class="logo-badge">v1.0</span>
+    </div>
+     <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/detect" class="nav-link">Detect</a>
+      <a href="/upload" class="nav-link">Upload</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span class="status-text">System Online</span>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-label">AI-Powered · Manufacturing Intelligence</div>
+    <h1 class="hero-title">
+      Detect anomalies<br/>
+      <em>before they fail.</em>
+    </h1>
+    <p class="hero-sub">
+      Real-time sensor analysis using Isolation Forest ML.<br/>
+      Temperature · Pressure · Vibration — all in one system.
+    </p>
+    <div class="hero-actions">
+      <a href="/detect" class="btn btn-primary">
+        <span class="btn-icon">▶</span> Run Detection
+      </a>
+      <a href="/upload" class="btn btn-ghost">
+        <span class="btn-icon">↑</span> Upload CSV
+      </a>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <section class="stats-strip">
+    <div class="stat-item">
+      <div class="stat-num">33,000<span>+</span></div>
+      <div class="stat-label">Species in DB</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Sensor Types</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">~8<span>%</span></div>
+      <div class="stat-label">Anomaly Rate</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">100<span>%</span></div>
+      <div class="stat-label">Offline · Local</div>
+    </div>
+  </section>
+
+  <!-- Feature cards -->
+  <section class="features">
+    <div class="feat-card">
+      <div class="feat-icon-wrap blue">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      </div>
+      <h3>Isolation Forest</h3>
+      <p>Unsupervised ML model that detects outliers by randomly isolating observations. No labelled data needed.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap amber">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <h3>Sensor Analysis</h3>
+      <p>Monitors temperature, pressure, and vibration simultaneously — scaled with StandardScaler for accuracy.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap red">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h3>Visual Alerts</h3>
+      <p>Anomalies are highlighted in red on interactive charts. Full dataset table with status labels per row.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon-wrap green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h3>CSV Upload</h3>
+      <p>Upload your own manufacturing data. System auto-validates columns and runs the full ML pipeline.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-section">
+    <h2 class="section-title">How it works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h4>Load Data</h4>
+          <p>CSV with temperature, pressure, and vibration readings loaded via pandas.</p>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h4>Preprocess</h4>
+          <p>Features normalized with StandardScaler — mean=0, std=1 per column.</p>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h4>Isolation Forest</h4>
+          <p>100 isolation trees trained. Each point scored by isolation depth.</p>
+        </div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <h4>Results</h4>
+          <p>Each row labelled Normal (1) or Anomaly (-1) with confidence score.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-box">
+      <h2>Ready to analyse your data?</h2>
+      <p>Use the built-in sample dataset or upload your own manufacturing CSV.</p>
+      <div class="cta-actions">
+        <a href="/detect" class="btn btn-primary btn-lg">Run on Sample Data</a>
+        <a href="/upload" class="btn btn-outline btn-lg">Upload My CSV</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>AnomalyAI · AI-Based Anomaly Detection System · localhost:5000</span>
+    <span>Built with Python · Flask · scikit-learn · Chart.js</span>
+  </div>
+</footer>
+
+</body>
+</html>

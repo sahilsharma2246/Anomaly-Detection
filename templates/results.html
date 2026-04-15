@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Results — AnomalyAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<body>
+
+<div class="grid-bg"></div>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-mark">⬡</span>
+      <span class="logo-text">AnomalyAI</span>
+      <span class="logo-badge">v1.0</span>
+    </div>
+   <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/detect" class="nav-link">Detect</a>
+      <a href="/upload" class="nav-link">Upload</a>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Analysis Complete</span>
+    </div>
+  </div>
+</nav>
+
+<main class="results-main">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div>
+      <div class="page-label">Detection Results</div>
+      <h1 class="page-title">Anomaly Report</h1>
+      <p class="page-sub">Source: <span class="mono">{{ source }}</span> · Contamination: <span class="mono">{{ contamination }}</span></p>
+    </div>
+    <div class="header-actions">
+      <a href="/detect" class="btn btn-ghost btn-sm">↺ Re-run</a>
+      <a href="/upload" class="btn btn-ghost btn-sm">↑ New File</a>
+      <a href="/" class="btn btn-ghost btn-sm">← Home</a>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="sc-label">Total Readings</div>
+      <div class="sc-num">{{ total }}</div>
+      <div class="sc-sub">data points analysed</div>
+    </div>
+    <div class="summary-card green">
+      <div class="sc-label">Normal</div>
+      <div class="sc-num">{{ n_normal }}</div>
+      <div class="sc-sub">healthy readings</div>
+    </div>
+    <div class="summary-card red">
+      <div class="sc-label">Anomalies</div>
+      <div class="sc-num">{{ n_anomaly }}</div>
+      <div class="sc-sub">{{ anomaly_pct }}% of total</div>
+    </div>
+    <div class="summary-card amber">
+      <div class="sc-label">Anomaly Rate</div>
+      <div class="sc-num">{{ anomaly_pct }}<span style="font-size:24px">%</span></div>
+      <div class="sc-sub">contamination level</div>
+      <!-- Mini progress bar -->
+      <div class="sc-bar">
+  <div class="sc-bar-fill" id="bar"></div>
+
+<script>
+  const anomaly_pct = 70; // example
+  document.getElementById("bar").style.width = anomaly_pct + "%";
+</script>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts section -->
+  <section class="charts-section">
+    <div class="section-header">
+      <h2>Sensor Readings <span class="badge-anomaly">Anomalies in red</span></h2>
+      <div class="chart-tabs">
+        <button class="chart-tab active" onclick="switchChart('temperature', this)">Temperature</button>
+        <button class="chart-tab" onclick="switchChart('pressure', this)">Pressure</button>
+        <button class="chart-tab" onclick="switchChart('vibration', this)">Vibration</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sensorChart"></canvas>
+    </div>
+  </section>
+
+  <!-- Anomaly detail section -->
+  {% if anomaly_rows %}
+  <section class="table-section">
+    <div class="section-header">
+      <h2>⚠ Detected Anomalies <span class="count-badge red">{{ n_anomaly }}</span></h2>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table anomaly-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Temperature</th>
+            <th>Pressure</th>
+            <th>Vibration</th>
+            {% if 'machine_id' in anomaly_rows[0] %}<th>Machine</th>{% endif %}
+            <th>Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in anomaly_rows %}
+          <tr class="anomaly-row">
+            <td class="mono muted">{{ loop.index }}</td>
+            <td class="val-red mono">{{ "%.2f"|format(row.temperature) }}</td>
+            <td class="val-red mono">{{ "%.2f"|format(row.pressure) }}</td>
+            <td class="val-red mono">{{ "%.4f"|format(row.vibration) }}</td>
+            {% if 'machine_id' in row %}<td class="mono">{{ row.machine_id }}</td>{% endif %}
+            <td class="mono muted">{{ row.anomaly_score }}</td>
+            <td><span class="tag tag-anomaly">Anomaly</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Full dataset table -->
+  <section class="table-section">
+    <div class="section-header">
+      <h2>Full Dataset <span class="count-badge">{{ total }}</span></h2>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot green"></span>Normal</span>
+        <span class="leg-item"><span class="leg-dot red"></span>Anomaly</span>
+      </div>
+    </div>
+    <div class="table-wrap scrollable">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Temperature</th>
+            <th>Pressure</th>
+            <th>Vibration</th>
+            {% if all_rows and 'machine_id' in all_rows[0] %}<th>Machine</th>{% endif %}
+            <th>Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in all_rows %}
+          <tr class="{{ 'anomaly-row' if row.status == 'Anomaly' else '' }}">
+            <td class="mono muted">{{ loop.index }}</td>
+            <td class="mono {{ 'val-red' if row.status == 'Anomaly' else '' }}">{{ "%.2f"|format(row.temperature) }}</td>
+            <td class="mono {{ 'val-red' if row.status == 'Anomaly' else '' }}">{{ "%.2f"|format(row.pressure) }}</td>
+            <td class="mono {{ 'val-red' if row.status == 'Anomaly' else '' }}">{{ "%.4f"|format(row.vibration) }}</td>
+            {% if 'machine_id' in row %}<td class="mono">{{ row.machine_id }}</td>{% endif %}
+            <td class="mono muted">{{ row.anomaly_score }}</td>
+            <td>
+              {% if row.status == 'Anomaly' %}
+                <span class="tag tag-anomaly">Anomaly</span>
+              {% else %}
+                <span class="tag tag-normal">Normal</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>AnomalyAI · AI-Based Anomaly Detection System · localhost:5000</span>
+    <span>Built with Python · Flask · scikit-learn · Chart.js</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart.js') }}"></script>
+</body>
+</html>
